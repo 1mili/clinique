@@ -13,13 +13,16 @@
 - `flutter run -d chrome` — web dev
 - `flutter run -d windows` — desktop dev
 - `docker compose up -d` — start self-hosted Supabase stack
+- `.\scripts\setup.ps1` — full project setup (pub get, gen-l10n, analyze, optional Docker)
 - `.\scripts\build_web.ps1` — build web release
 - `.\scripts\build_android.ps1` — build Android APK
 - `.\scripts\build_windows.ps1` — build Windows release
+- `.\scripts\deploy_web.ps1` — build + deploy web to target directory
+- `.\scripts\deploy_edge_function.ps1` — deploy Supabase Edge Function for push
 
 ## Database
 - `supabase_schema.sql` must be executed in Supabase SQL Editor before first run (or mounted as init script in Docker)
-- Profiles table stores only `public_key`; `private_key` stored client-side via `SharedPreferences` (never sent to server)
+- Profiles table stores only `public_key`; `private_key` stored client-side via `flutter_secure_storage` with `SharedPreferences` fallback (never sent to server)
 - Development: Supabase project `iqymmaevavzbvvalwlay` (config.dart)
 - Self-hosted: `docker compose up -d`, configure credentials in .env
 
@@ -29,7 +32,8 @@
 - Locale switcher in drawer, persisted to SharedPreferences
 
 ## Key Architecture
-- **AuthService**: signIn/signUp — signUp auto-generates RSA-2048 key pair; stores `public_key` in DB, `private_key` in SharedPreferences (never sent to server); tracks Realtime presence; initializes push notifications
+- **AuthService**: signIn/signUp — signUp auto-generates RSA-2048 key pair; stores `public_key` in DB, `private_key` via `flutter_secure_storage` (never sent to server); tracks Realtime presence; initializes push notifications
+- `storePrivateKey()` / `getMyPrivateKey()` — public methods for key management (used by profile key rotation)
 - **ChatService**: sendMessage auto-encrypts private text; stream auto-decrypts (getPrivateMessages uses `async*`/`yield*` to `await _ensureInit()`); forwardMessage copies content with re-encryption; markAsRead updates `read_at`; conversationPreviews includes read status
 - **EncryptionService**: RSA-2048 PKCS1 encrypt/decrypt with chunking for long messages; uses `Random.secure()` for key seeding
 - **TypingService**: Realtime broadcast on channel `typing_{conversationId}`
@@ -67,5 +71,6 @@
 
 ## Known Limitations
 - Supabase Realtime stream only supports one basic filter (eq/neq/lt/lte/gt/gte/inFilter) and no IS NULL or OR — `getPrivateMessages` uses `.stream()` without server filter (client-side `.where()` only); acceptable for clinic-scale workloads
-- `private_key` stored in `SharedPreferences` (not `flutter_secure_storage`) — adds `flutter_secure_storage` dependency for production hardening
+- `private_key` stored via `flutter_secure_storage` (uses `SharedPreferences` as fallback on unsupported platforms)
+- `flutter_secure_storage_web` uses `dart:html` — incompatible with Wasm builds; standard JS build works fine
 - `notify_new_message()` trigger uses `SECURITY DEFINER` to bypass RLS on notification INSERT; the INSERT policy restricts to `auth.uid() = user_id` for direct API inserts

@@ -160,6 +160,7 @@ class ChatService {
             'content': content,
             'created_at': m['created_at'],
             'type': m['type'],
+            'read_at': m['read_at'],
           };
         }
       }

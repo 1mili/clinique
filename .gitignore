@@ -46,3 +46,7 @@ app.*.map.json
 
 # Environment (secrets)
 .env
+
+# Firebase config (regenerate per project)
+google-services.json
+GoogleService-Info.plist

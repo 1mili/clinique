@@ -48,7 +48,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final header = DateFormat('EEEE, MMMM d').format(_focusDate);
+    final headerLocale = Localizations.localeOf(context).languageCode;
+    final header = DateFormat('EEEE, MMMM d', headerLocale).format(_focusDate);
     final isToday = _focusDate.day == DateTime.now().day &&
         _focusDate.month == DateTime.now().month &&
         _focusDate.year == DateTime.now().year;

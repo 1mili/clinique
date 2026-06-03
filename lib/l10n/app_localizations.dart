@@ -1029,6 +1029,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No appointments'**
   String get noAppointmentsForDate;
+
+  /// No description provided for @forwardTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to...'**
+  String get forwardTo;
+
+  /// No description provided for @messageForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Message forwarded'**
+  String get messageForwarded;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get searchHint;
+
+  /// No description provided for @contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get contacts;
 }
 
 class _AppLocalizationsDelegate

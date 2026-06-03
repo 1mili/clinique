@@ -180,5 +180,9 @@
   "choosePersonOrGroup": "Choose a person or group to start chatting",
   "upcomingAppointment": "Upcoming Appointment",
   "joinNow": "Join Now",
-  "noAppointmentsForDate": "No appointments"
+  "noAppointmentsForDate": "No appointments",
+  "forwardTo": "Forward to...",
+  "messageForwarded": "Message forwarded",
+  "searchHint": "Search...",
+  "contacts": "Contacts"
 }

@@ -154,5 +154,9 @@
   "choosePersonOrGroup": "Choisissez une personne ou un groupe pour chatter",
   "upcomingAppointment": "Rendez-vous à venir",
   "joinNow": "Rejoindre",
-  "noAppointmentsForDate": "Aucun rendez-vous"
+  "noAppointmentsForDate": "Aucun rendez-vous",
+  "forwardTo": "Transférer à...",
+  "messageForwarded": "Message transféré",
+  "searchHint": "Rechercher...",
+  "contacts": "Contacts"
 }

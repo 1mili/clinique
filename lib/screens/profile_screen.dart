@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'dart:io';
 import '../l10n/app_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 import '../services/database_service.dart';
 import '../services/storage_service.dart';
@@ -106,8 +105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await _db.updateProfile(user.id, {
       'public_key': keys['public_key'],
     });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('private_key', keys['private_key']!);
+    await _auth.storePrivateKey(keys['private_key']!);
     ChatService().clearKeyCache();
     _load();
     if (mounted) {

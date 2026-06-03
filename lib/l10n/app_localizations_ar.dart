@@ -486,4 +486,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noAppointmentsForDate => 'لا توجد مواعيد';
+
+  @override
+  String get forwardTo => 'إلى...';
+
+  @override
+  String get messageForwarded => 'تم إعادة توجيه الرسالة';
+
+  @override
+  String get searchHint => 'بحث...';
+
+  @override
+  String get contacts => 'جهات الاتصال';
 }

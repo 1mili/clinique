@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'encryption_service.dart';
@@ -6,9 +7,28 @@ import 'push_service.dart';
 
 class AuthService {
   final SupabaseClient _supabase = Supabase.instance.client;
+  final _secureStorage = const FlutterSecureStorage();
 
   User? get currentUser => _supabase.auth.currentUser;
   Session? get currentSession => _supabase.auth.currentSession;
+
+  Future<void> _storePrivateKey(String key) async {
+    try {
+      await _secureStorage.write(key: 'private_key', value: key);
+    } catch (_) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('private_key', key);
+    }
+  }
+
+  Future<String?> _readPrivateKey() async {
+    try {
+      return await _secureStorage.read(key: 'private_key');
+    } catch (_) {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('private_key');
+    }
+  }
 
   /// Sign in and return the user.
   /// Throws a user-friendly [Exception] on failure.
@@ -56,8 +76,7 @@ class AuthService {
 
     await _supabase.from('profiles').upsert(profile);
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('private_key', keys['private_key']!);
+    await _storePrivateKey(keys['private_key']!);
 
     if (response.session != null) {
       PresenceService().trackPresence(user.id);
@@ -88,7 +107,10 @@ class AuthService {
   }
 
   Future<String?> getMyPrivateKey() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('private_key');
+    return _readPrivateKey();
+  }
+
+  Future<void> storePrivateKey(String key) async {
+    await _storePrivateKey(key);
   }
 }

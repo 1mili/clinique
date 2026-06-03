@@ -61,7 +61,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const Scaffold(body: DashboardShimmer());
     }
     final now = DateTime.now();
-    final dateStr = DateFormat('EEEE, MMMM d').format(now);
+    final locale = Localizations.localeOf(context).languageCode;
+    final dateStr = DateFormat('EEEE, MMMM d', locale).format(now);
 
     return Scaffold(
       body: RefreshIndicator(

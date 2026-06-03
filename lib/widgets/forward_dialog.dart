@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config.dart';
+import '../l10n/app_localizations.dart';
 import '../services/database_service.dart';
 import '../services/chat_service.dart';
 
@@ -83,7 +84,7 @@ class _ForwardDialogState extends State<ForwardDialog> {
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Message forwarded')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.messageForwarded)),
       );
     }
   }
@@ -103,7 +104,7 @@ class _ForwardDialogState extends State<ForwardDialog> {
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
               child: Row(
                 children: [
-                  const Text('Forward to...',
+                  Text(AppLocalizations.of(context)!.forwardTo,
                       style: TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold)),
                   const Spacer(),
@@ -119,7 +120,7 @@ class _ForwardDialogState extends State<ForwardDialog> {
               child: TextField(
                 controller: _searchCtl,
                 decoration: InputDecoration(
-                  hintText: 'Search...',
+                  hintText: AppLocalizations.of(context)!.searchHint,
                   prefixIcon: const Icon(Icons.search, size: 20),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12)),
@@ -147,7 +148,7 @@ class _ForwardDialogState extends State<ForwardDialog> {
                     if (_filteredGroups.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                        child: Text('Groups',
+                        child: Text(AppLocalizations.of(context)!.groups,
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -158,7 +159,7 @@ class _ForwardDialogState extends State<ForwardDialog> {
                     if (_filteredContacts.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                        child: Text('Contacts',
+                        child: Text(AppLocalizations.of(context)!.contacts,
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -167,10 +168,10 @@ class _ForwardDialogState extends State<ForwardDialog> {
                       ..._filteredContacts.map((c) => _contactTile(c, false)),
                     ],
                     if (_filteredGroups.isEmpty && _filteredContacts.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(32),
+                      Padding(
+                        padding: const EdgeInsets.all(32),
                         child: Center(
-                          child: Text('No conversations found',
+                          child: Text(AppLocalizations.of(context)!.noConversations,
                               style:
                                   TextStyle(color: AppConfig.textSecondary)),
                         ),

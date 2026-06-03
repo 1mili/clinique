@@ -488,4 +488,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noAppointmentsForDate => 'Aucun rendez-vous';
+
+  @override
+  String get forwardTo => 'Transférer à...';
+
+  @override
+  String get messageForwarded => 'Message transféré';
+
+  @override
+  String get searchHint => 'Rechercher...';
+
+  @override
+  String get contacts => 'Contacts';
 }
