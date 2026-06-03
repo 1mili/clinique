@@ -23,59 +23,85 @@ class GlassBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark
+        ? const Color(0xFF161B22).withValues(alpha: 0.85)
+        : Colors.white.withValues(alpha: 0.78);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.06)
+        : Colors.white.withValues(alpha: 0.3);
+
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      height: 70,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      height: 68,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(34),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(34),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.75),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.3),
-                width: 1.5,
-              ),
+              color: bgColor,
+              borderRadius: BorderRadius.circular(34),
+              border: Border.all(color: borderColor, width: 1),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: List.generate(_tabs.length, (index) {
                 final tab = _tabs[index];
                 final selected = index == currentIndex;
+                final hasBadge = index == 1 && unreadCount > 0;
                 return GestureDetector(
                   onTap: () => onTap(index),
                   behavior: HitTestBehavior.opaque,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: AppConfig.medDuration,
+                    curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                        horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
                       color: selected
                           ? AppConfig.primaryColor.withValues(alpha: 0.15)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          tab['icon'] as IconData,
-                          size: 22,
-                          color: selected
-                              ? AppConfig.primaryColor
-                              : AppConfig.textSecondary,
+                        Stack(
+                          children: [
+                            Icon(
+                              tab['icon'] as IconData,
+                              size: 22,
+                              color: selected
+                                  ? AppConfig.primaryColor
+                                  : (isDark
+                                      ? AppConfig.darkTextSecondary
+                                      : AppConfig.textSecondary),
+                            ),
+                            if (hasBadge)
+                              Positioned(
+                                right: -4,
+                                top: -2,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppConfig.accentColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                         if (selected) ...[
                           const SizedBox(width: 6),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config.dart';
 
 class Shimmer extends StatefulWidget {
   final Widget child;
@@ -18,7 +19,7 @@ class _ShimmerState extends State<Shimmer>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: AppConfig.slowDuration * 3,
     )..repeat();
   }
 
@@ -57,13 +58,13 @@ class _ShimmerState extends State<Shimmer>
   }
 }
 
-Widget _b(Color base, double w, double h) {
+Widget _shimmerBox(Color base, double w, double h, [double radius = 12]) {
   return Container(
     width: w,
     height: h,
     decoration: BoxDecoration(
       color: base,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(radius),
     ),
   );
 }
@@ -78,27 +79,30 @@ class DashboardShimmer extends StatelessWidget {
 
     return Shimmer(
       child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _b(base, 180, 24),
-            const SizedBox(height: 16),
-            _b(base, double.infinity, 80),
-            const SizedBox(height: 24),
-            _b(base, 150, 20),
+            _shimmerBox(base, double.infinity, 120, 24),
+            const SizedBox(height: 20),
+            _shimmerBox(base, 180, 20),
             const SizedBox(height: 12),
-            _b(base, double.infinity, 60),
-            const SizedBox(height: 8),
-            _b(base, double.infinity, 60),
-            const SizedBox(height: 8),
-            _b(base, double.infinity, 60),
+            _shimmerBox(base, double.infinity, 80, 14),
             const SizedBox(height: 24),
-            _b(base, 100, 20),
-            const SizedBox(height: 12),
-            _b(base, double.infinity, 40),
-            const SizedBox(height: 8),
-            _b(base, double.infinity, 40),
+            _shimmerBox(base, 140, 18),
+            const SizedBox(height: 14),
+            _shimmerBox(base, double.infinity, 64, 14),
+            const SizedBox(height: 10),
+            _shimmerBox(base, double.infinity, 64, 14),
+            const SizedBox(height: 10),
+            _shimmerBox(base, double.infinity, 64, 14),
+            const SizedBox(height: 28),
+            _shimmerBox(base, 120, 18),
+            const SizedBox(height: 14),
+            _shimmerBox(base, double.infinity, 56, 14),
+            const SizedBox(height: 10),
+            _shimmerBox(base, double.infinity, 56, 14),
           ],
         ),
       ),
@@ -120,33 +124,24 @@ class ConversationsShimmer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _b(base, 80, 14),
-            const SizedBox(height: 12),
-            _b(base, double.infinity, 60),
-            const SizedBox(height: 8),
-            _b(base, double.infinity, 60),
-            const SizedBox(height: 8),
-            _b(base, double.infinity, 60),
-            const SizedBox(height: 24),
-            _b(base, 80, 14),
-            const SizedBox(height: 12),
-            Row(children: [
-              _b(base, 40, 40),
-              const SizedBox(width: 12),
-              Expanded(child: _b(base, double.infinity, 40)),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              _b(base, 40, 40),
-              const SizedBox(width: 12),
-              Expanded(child: _b(base, double.infinity, 40)),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              _b(base, 40, 40),
-              const SizedBox(width: 12),
-              Expanded(child: _b(base, double.infinity, 40)),
-            ]),
+            _shimmerBox(base, 80, 14),
+            const SizedBox(height: 14),
+            _shimmerBox(base, double.infinity, 64, 14),
+            const SizedBox(height: 10),
+            _shimmerBox(base, double.infinity, 64, 14),
+            const SizedBox(height: 10),
+            _shimmerBox(base, double.infinity, 64, 14),
+            const SizedBox(height: 28),
+            _shimmerBox(base, 100, 14),
+            const SizedBox(height: 14),
+            ...List.generate(3, (_) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(children: [
+                _shimmerBox(base, 48, 48, 24),
+                const SizedBox(width: 14),
+                Expanded(child: _shimmerBox(base, double.infinity, 48, 14)),
+              ]),
+            )),
           ],
         ),
       ),
