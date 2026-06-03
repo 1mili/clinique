@@ -50,6 +50,7 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.createGroupTitle),
@@ -65,46 +66,74 @@ class _GroupCreateScreenState extends State<GroupCreateScreen> {
                   controller: _nameCtl,
                   decoration: InputDecoration(
                     labelText: l10n.groupName,
+                    prefixIcon: const Icon(Icons.group_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
+                    fillColor: theme.colorScheme.surface,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _descCtl,
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: l10n.descriptionOptional,
+                    prefixIcon: const Icon(Icons.description_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
+                    fillColor: theme.colorScheme.surface,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 Text(l10n.addMembers,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
+                Text('Select team members to add',
+                    style: const TextStyle(
+                        color: AppConfig.textSecondary, fontSize: 13)),
+                const SizedBox(height: 12),
                 ...List.generate(_staff.length, (i) {
                   final s = _staff[i];
                   final id = s['id'] as String;
                   final selected = _selectedIds.contains(id);
-                  return CheckboxListTile(
-                    value: selected,
-                    title: Text(s['full_name'] as String? ?? ''),
-                    subtitle: Text(s['role'] as String? ?? ''),
-                    onChanged: (v) {
-                      setState(() {
-                        if (v == true) {
-                          _selectedIds.add(id);
-                        } else {
-                          _selectedIds.remove(id);
-                        }
-                      });
-                    },
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Material(
+                      borderRadius: BorderRadius.circular(12),
+                      color: theme.colorScheme.surface,
+                      child: CheckboxListTile(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                        value: selected,
+                        secondary: CircleAvatar(
+                          radius: 18,
+                          backgroundColor:
+                              AppConfig.primaryColor.withValues(alpha: 0.15),
+                          child: Text(
+                            ((s['full_name'] as String?) ?? '?')[0]
+                                .toUpperCase(),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 14),
+                          ),
+                        ),
+                        title: Text(s['full_name'] as String? ?? '',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(s['role'] as String? ?? ''),
+                        onChanged: (v) {
+                          setState(() {
+                            if (v == true) {
+                              _selectedIds.add(id);
+                            } else {
+                              _selectedIds.remove(id);
+                            }
+                          });
+                        },
+                      ),
+                    ),
                   );
                 }),
                 const SizedBox(height: 24),

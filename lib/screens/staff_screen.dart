@@ -98,141 +98,138 @@ class _StaffScreenState extends State<StaffScreen> {
                 Expanded(
                   child: _filtered.isEmpty
                       ? Center(
-                          child: Text(
-                              _query.isNotEmpty
-                                  ? l10n.noStaffMatching(_query)
-                                  : l10n.noStaffFound,
-                              style: const TextStyle(
-                                  color: AppConfig.textSecondary)))
-                      : ListView.separated(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.people_outline,
+                                  size: 48,
+                                  color: AppConfig.textLight.withValues(alpha: 0.5)),
+                              const SizedBox(height: 12),
+                              Text(
+                                  _query.isNotEmpty
+                                      ? l10n.noStaffMatching(_query)
+                                      : l10n.noStaffFound,
+                                  style: const TextStyle(
+                                      color: AppConfig.textSecondary)),
+                            ],
+                          ),
+                        )
+                      : ListView.builder(
                           padding: const EdgeInsets.all(16),
                           itemCount: _filtered.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 8),
                           itemBuilder: (_, i) {
                             final s = _filtered[i];
-                            final name =
-                                s['full_name'] as String? ?? '';
-                            final role =
-                                s['role'] as String? ?? '';
-                            final specialty =
-                                s['specialty'] as String? ?? '';
-                            final avatar =
-                                s['avatar_url'] as String?;
-                            final isOnline =
-                                _onlineUsers.contains(s['id']);
-                            return Container(
-                              decoration: BoxDecoration(
+                            final name = s['full_name'] as String? ?? '';
+                            final role = s['role'] as String? ?? '';
+                            final specialty = s['specialty'] as String? ?? '';
+                            final avatar = s['avatar_url'] as String?;
+                            final isOnline = _onlineUsers.contains(s['id']);
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Material(
+                                borderRadius: BorderRadius.circular(16),
                                 color: theme.colorScheme.surface,
-                                borderRadius:
-                                    BorderRadius.circular(14),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.black
-                                          .withValues(alpha: 0.04),
-                                      blurRadius: 8,
-                                      offset:
-                                          const Offset(0, 2)),
-                                ],
-                              ),
-                              child: ListTile(
-                                contentPadding:
-                                    const EdgeInsets.fromLTRB(
-                                        12, 8, 12, 8),
-                                leading: Stack(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 24,
-                                      backgroundColor:
-                                          AppConfig.primaryColor
-                                              .withValues(alpha: 0.15),
-                                      backgroundImage:
-                                          avatar != null
-                                              ? CachedNetworkImageProvider(
-                                                  avatar)
-                                              : null,
-                                      child: avatar == null
-                                          ? Text(
-                                              name.isNotEmpty
-                                                  ? name[0]
-                                                      .toUpperCase()
-                                                  : '?',
-                                              style: const TextStyle(
-                                                  fontWeight:
-                                                      FontWeight
-                                                          .bold))
-                                          : null,
-                                    ),
-                                    if (isOnline)
-                                      Positioned(
-                                        right: 0,
-                                        bottom: 0,
-                                        child: Container(
-                                          width: 12,
-                                          height: 12,
-                                          decoration:
-                                              BoxDecoration(
-                                            color: Colors.green,
-                                            shape:
-                                                BoxShape.circle,
-                                            border: Border.all(
-                                                color: theme
-                                                    .scaffoldBackgroundColor,
-                                                width: 2),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                title: Text(name,
-                                    style: const TextStyle(
-                                        fontWeight:
-                                            FontWeight.w600)),
-                                subtitle: Row(
-                                  children: [
-                                    if (isOnline)
-                                      Row(
-                                        children: [
-                                          Icon(Icons.circle,
-                                              size: 8,
-                                              color: Colors.green),
-                                          SizedBox(width: 4),
-                                          Text(l10n.online,
-                                              style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors
-                                                      .green)),
-                                          SizedBox(width: 8),
-                                        ],
-                                      ),
-                                    Expanded(
-                                      child: Text(
-                                        specialty.isNotEmpty
-                                            ? '$role • $specialty'
-                                            : role,
-                                        style: const TextStyle(
-                                            color: AppConfig
-                                                .textSecondary,
-                                            fontSize: 13),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                trailing: IconButton(
-                                  icon: const Icon(
-                                      Icons.chat_rounded,
-                                      color:
-                                          AppConfig.primaryColor),
-                                  onPressed: () =>
-                                      Navigator.push(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(16),
+                                  onTap: () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => ChatScreen(
-                                        doctorId:
-                                            s['id'] as String,
+                                        doctorId: s['id'] as String,
                                         doctorName: name,
                                         doctorAvatar: avatar,
                                       ),
+                                    ),
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        12, 10, 12, 10),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: AppConfig.softShadow(null),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Stack(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 24,
+                                              backgroundColor:
+                                                  AppConfig.primaryColor
+                                                      .withValues(alpha: 0.15),
+                                              backgroundImage: avatar != null
+                                                  ? CachedNetworkImageProvider(
+                                                      avatar)
+                                                  : null,
+                                              child: avatar == null
+                                                  ? Text(
+                                                      name.isNotEmpty
+                                                          ? name[0]
+                                                              .toUpperCase()
+                                                          : '?',
+                                                      style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.bold))
+                                                  : null,
+                                            ),
+                                            if (isOnline)
+                                              Positioned(
+                                                right: 0,
+                                                bottom: 0,
+                                                child: Container(
+                                                  width: 14,
+                                                  height: 14,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.green,
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                        color: theme
+                                                            .scaffoldBackgroundColor,
+                                                        width: 2.5),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(name,
+                                                  style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontSize: 15)),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                specialty.isNotEmpty
+                                                    ? '$role • $specialty'
+                                                    : role,
+                                                style: const TextStyle(
+                                                    color:
+                                                        AppConfig.textSecondary,
+                                                    fontSize: 13),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 36,
+                                          height: 36,
+                                          decoration: BoxDecoration(
+                                            color: AppConfig.primaryColor
+                                                .withValues(alpha: 0.1),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                          child: const Icon(
+                                              Icons.chat_rounded,
+                                              color: AppConfig.primaryColor,
+                                              size: 18),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),

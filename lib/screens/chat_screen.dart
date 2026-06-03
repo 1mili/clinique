@@ -130,8 +130,8 @@ class _ChatScreenState extends State<ChatScreen> {
       if (_scrollCtl.hasClients) {
         _scrollCtl.animateTo(
           _scrollCtl.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
+          duration: AppConfig.medDuration,
+          curve: Curves.easeOutCubic,
         );
       }
     });
@@ -142,8 +142,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final cursorPos = _msgCtl.selection.baseOffset;
     if (cursorPos < 0) return;
 
-    // Detect @mention
-    final textBefore = cursorPos <= text.length ? text.substring(0, cursorPos) : text;
+    final textBefore =
+        cursorPos <= text.length ? text.substring(0, cursorPos) : text;
     final atIndex = textBefore.lastIndexOf('@');
     if (atIndex >= 0 && (atIndex == 0 || textBefore[atIndex - 1] == ' ')) {
       final query = textBefore.substring(atIndex + 1);
@@ -159,7 +159,6 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     if (_showMentions) setState(() => _showMentions = false);
 
-    // Typing indicator
     if (!_typing) {
       _typing = true;
       _sendTypingEvent(true);
@@ -192,8 +191,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final after = text.substring(cursorPos);
     final replacement = '@$name ';
     _msgCtl.text = before + replacement + after;
-    _msgCtl.selection = TextSelection.collapsed(
-        offset: before.length + replacement.length);
+    _msgCtl.selection =
+        TextSelection.collapsed(offset: before.length + replacement.length);
     setState(() => _showMentions = false);
   }
 
@@ -207,9 +206,8 @@ class _ChatScreenState extends State<ChatScreen> {
         final p = m['profile'] as Map<String, dynamic>?;
         return p?['full_name'] as String? ?? '';
       }).where((n) => n.isNotEmpty).toList();
-      final allIds = _groupMembers
-          .map((m) => m['user_id'] as String)
-          .toList();
+      final allIds =
+          _groupMembers.map((m) => m['user_id'] as String).toList();
       mentions = [...mentions, ...allIds];
       finalText = text.replaceAll('@all', names.join(', '));
     }
@@ -235,7 +233,7 @@ class _ChatScreenState extends State<ChatScreen> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -250,7 +248,15 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.reply_rounded, color: AppConfig.primaryColor),
+              leading: Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.reply_rounded,
+                    color: AppConfig.primaryColor, size: 18),
+              ),
               title: Text(AppLocalizations.of(context)!.reply),
               onTap: () {
                 Navigator.pop(ctx);
@@ -258,7 +264,15 @@ class _ChatScreenState extends State<ChatScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.forward_rounded, color: AppConfig.primaryColor),
+              leading: Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.forward_rounded,
+                    color: AppConfig.primaryColor, size: 18),
+              ),
               title: Text(AppLocalizations.of(context)!.forward),
               onTap: () {
                 Navigator.pop(ctx);
@@ -348,8 +362,10 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _startRecording() async {
     final hasPermission = await _audioRecorder.hasPermission();
     if (!hasPermission) return;
-    final path = '${Directory.systemTemp.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
-    await _audioRecorder.start(const RecordConfig(encoder: AudioEncoder.aacLc), path: path);
+    final path =
+        '${Directory.systemTemp.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    await _audioRecorder
+        .start(const RecordConfig(encoder: AudioEncoder.aacLc), path: path);
     if (mounted) {
       setState(() {
         _isRecording = true;
@@ -388,7 +404,13 @@ class _ChatScreenState extends State<ChatScreen> {
           voiceDuration: secs.toDouble(),
           type: 'voice');
     }
-    if (mounted) setState(() { _isRecording = false; _recordingStarted = null; _recordingElapsed = 0; });
+    if (mounted) {
+      setState(() {
+        _isRecording = false;
+        _recordingStarted = null;
+        _recordingElapsed = 0;
+      });
+    }
   }
 
   Future<void> _playVoice(String url) async {
@@ -416,17 +438,21 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _attachmentButton(Icons.image_rounded, AppLocalizations.of(ctx)!.gallery, () {
+              _attachmentButton(
+                  Icons.image_rounded, AppLocalizations.of(ctx)!.gallery, () {
                 Navigator.pop(ctx);
                 _pickImage();
               }),
-              _attachmentButton(Icons.description_rounded, AppLocalizations.of(ctx)!.file, () {
+              _attachmentButton(Icons.description_rounded,
+                  AppLocalizations.of(ctx)!.file, () {
                 Navigator.pop(ctx);
                 _pickFile();
               }),
               _attachmentButton(
                   Icons.mic_rounded,
-                  _isRecording ? AppLocalizations.of(ctx)!.stop : AppLocalizations.of(ctx)!.voice, () {
+                  _isRecording
+                      ? AppLocalizations.of(ctx)!.stop
+                      : AppLocalizations.of(ctx)!.voice, () {
                 Navigator.pop(ctx);
                 if (_isRecording) {
                   _stopRecording();
@@ -451,12 +477,26 @@ class _ChatScreenState extends State<ChatScreen> {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: AppConfig.primaryColor.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppConfig.primaryGradientStart,
+                  AppConfig.primaryGradientEnd,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppConfig.primaryColor.withValues(alpha: 0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            child: Icon(icon, color: AppConfig.primaryColor),
+            child: Icon(icon, color: Colors.white, size: 26),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(label, style: const TextStyle(fontSize: 12)),
         ],
       ),
@@ -531,7 +571,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 10),
-                  Text('${l10n.recording} ${_formatDuration(_recordingElapsed)}',
+                  Text(
+                      '${l10n.recording} ${_formatDuration(_recordingElapsed)}',
                       style: TextStyle(
                           color: AppConfig.accentColor,
                           fontWeight: FontWeight.w600)),
@@ -580,16 +621,15 @@ class _ChatScreenState extends State<ChatScreen> {
           if (user == null || q.length < 2) return;
           List<Map<String, dynamic>> results;
           if (widget.isGroup) {
-            results =
-                await _chat.searchGroupMessages(widget.doctorId, q);
+            results = await _chat.searchGroupMessages(widget.doctorId, q);
           } else {
             results = await _chat.searchMessages(user.id, q);
           }
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                  content: Text(
-                      AppLocalizations.of(context)!.resultsFound(results.length))),
+                  content: Text(AppLocalizations.of(context)!
+                      .resultsFound(results.length))),
             );
           }
         },
@@ -606,9 +646,9 @@ class _ChatScreenState extends State<ChatScreen> {
         }
         if (snapshot.hasError) {
           return Center(
-            child: Text('${AppLocalizations.of(context)!.errorGeneric}: ${snapshot.error}',
-                style:
-                    const TextStyle(color: AppConfig.textSecondary)),
+            child: Text(
+                '${AppLocalizations.of(context)!.errorGeneric}: ${snapshot.error}',
+                style: const TextStyle(color: AppConfig.textSecondary)),
           );
         }
         final messages = snapshot.data ?? [];
@@ -619,13 +659,11 @@ class _ChatScreenState extends State<ChatScreen> {
               children: [
                 Icon(Icons.chat_bubble_outline,
                     size: 60,
-                    color:
-                        AppConfig.textLight.withValues(alpha: 0.5)),
+                    color: AppConfig.textLight.withValues(alpha: 0.5)),
                 const SizedBox(height: 12),
                 Text(AppLocalizations.of(context)!.noMessagesYet,
                     style: TextStyle(
-                        color: AppConfig.textSecondary,
-                        fontSize: 16)),
+                        color: AppConfig.textSecondary, fontSize: 16)),
                 Text(AppLocalizations.of(context)!.sendMessageToStart,
                     style: TextStyle(
                         color: AppConfig.textLight, fontSize: 13)),
@@ -636,23 +674,23 @@ class _ChatScreenState extends State<ChatScreen> {
         return GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: ListView.builder(
-          controller: _scrollCtl,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          itemCount: messages.length,
-          itemBuilder: (context, index) {
-            final msg = messages[index];
-            final isMe = msg['sender_id'] == _currentUserId;
-            return GestureDetector(
-              onLongPress: () => _showMessageActions(msg),
-              child: _MessageBubble(
-                message: msg,
-                isMe: isMe,
-                showSender: widget.isGroup && !isMe,
-                onPlayVoice: (url) => _playVoice(url),
-              ),
-            );
-          },
-        ),
+            controller: _scrollCtl,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            itemCount: messages.length,
+            itemBuilder: (context, index) {
+              final msg = messages[index];
+              final isMe = msg['sender_id'] == _currentUserId;
+              return GestureDetector(
+                onLongPress: () => _showMessageActions(msg),
+                child: _MessageBubble(
+                  message: msg,
+                  isMe: isMe,
+                  showSender: widget.isGroup && !isMe,
+                  onPlayVoice: (url) => _playVoice(url),
+                ),
+              );
+            },
+          ),
         );
       },
     );
@@ -662,7 +700,8 @@ class _ChatScreenState extends State<ChatScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_showMentions && _groupMembers.isNotEmpty) _buildMentionOverlay(),
+        if (_showMentions && _groupMembers.isNotEmpty)
+          _buildMentionOverlay(),
         if (_replyTo != null)
           Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
@@ -701,7 +740,7 @@ class _ChatScreenState extends State<ChatScreen> {
             color: Theme.of(context).colorScheme.surface,
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 10,
                   offset: const Offset(0, -2)),
             ],
@@ -724,12 +763,29 @@ class _ChatScreenState extends State<ChatScreen> {
                     decoration: InputDecoration(
                       hintText: AppLocalizations.of(context)!.typeMessage,
                       filled: true,
-                      fillColor: AppConfig.backgroundColor,
+                      fillColor: Theme.of(context).colorScheme.surface,
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
+                        borderSide: BorderSide(
+                          color: AppConfig.primaryColor
+                              .withValues(alpha: 0.2),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.15),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide(
+                          color:
+                              AppConfig.primaryColor.withValues(alpha: 0.5),
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),
@@ -740,9 +796,24 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: Container(
                     width: 44,
                     height: 44,
-                    decoration: const BoxDecoration(
-                      color: AppConfig.primaryColor,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppConfig.primaryGradientStart,
+                          AppConfig.primaryGradientEnd,
+                        ],
+                      ),
                       shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              AppConfig.primaryColor.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: const Icon(Icons.send_rounded,
                         color: Colors.white, size: 20),
@@ -780,8 +851,7 @@ class _ChatScreenState extends State<ChatScreen> {
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 4),
         itemCount: filtered.length,
-        separatorBuilder: (_, _) =>
-            const Divider(height: 1, indent: 56),
+        separatorBuilder: (_, _) => const Divider(height: 1, indent: 56),
         itemBuilder: (_, i) {
           final m = filtered[i];
           final profile = m['profile'] as Map<String, dynamic>?;
@@ -803,8 +873,7 @@ class _ChatScreenState extends State<ChatScreen> {
             title: Text(name,
                 style: const TextStyle(
                     fontWeight: FontWeight.w600, fontSize: 14)),
-            subtitle: Text(role,
-                style: const TextStyle(fontSize: 12)),
+            subtitle: Text(role, style: const TextStyle(fontSize: 12)),
             onTap: () => _insertMention(m),
           );
         },
@@ -858,40 +927,38 @@ class _MessageBubble extends StatelessWidget {
             child: Text(senderName,
                 style: TextStyle(
                     fontSize: 11,
-                    color:
-                        AppConfig.primaryColor.withValues(alpha: 0.7),
+                    color: AppConfig.primaryColor.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600)),
           ),
         Align(
           alignment:
               isMe ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              constraints: BoxConstraints(
-                  maxWidth:
-                      MediaQuery.of(context).size.width * 0.72),
-              margin: const EdgeInsets.only(bottom: 6),
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-              decoration: BoxDecoration(
-                color: isMe
-                    ? AppConfig.primaryColor
-                    : Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(18),
-                  topRight: const Radius.circular(18),
-                  bottomLeft: isMe
-                      ? const Radius.circular(18)
-                      : const Radius.circular(4),
-                  bottomRight: isMe
-                      ? const Radius.circular(4)
-                      : const Radius.circular(18),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2)),
-                ],
+          child: Container(
+            constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.72),
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            decoration: BoxDecoration(
+              color: isMe
+                  ? AppConfig.primaryColor
+                  : Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(18),
+                topRight: const Radius.circular(18),
+                bottomLeft: isMe
+                    ? const Radius.circular(18)
+                    : const Radius.circular(4),
+                bottomRight: isMe
+                    ? const Radius.circular(4)
+                    : const Radius.circular(18),
               ),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2)),
+              ],
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -915,23 +982,20 @@ class _MessageBubble extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: (isMe
                               ? Colors.white
-                              : AppConfig.backgroundColor)
-                          .withValues(alpha: 0.2),
+                              : Theme.of(context).colorScheme.surface)
+                          .withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                            Icons.insert_drive_file_rounded,
-                            size: 28,
-                            color: Colors.white70),
+                        const Icon(Icons.insert_drive_file_rounded,
+                            size: 28, color: Colors.white70),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(content,
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13)),
+                                  color: Colors.white, fontSize: 13)),
                         ),
                       ],
                     ),
@@ -942,8 +1006,7 @@ class _MessageBubble extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                            Icons.play_circle_filled_rounded,
+                        Icon(Icons.play_circle_filled_rounded,
                             color: isMe
                                 ? Colors.white
                                 : AppConfig.primaryColor,
@@ -978,7 +1041,8 @@ class _MessageBubble extends StatelessWidget {
                           style: TextStyle(
                               color: isMe
                                   ? Colors.white
-                                  : Theme.of(context).colorScheme.onSurface,
+                                  : Theme.of(context)
+                                      .colorScheme.onSurface,
                               fontSize: 15)),
                     ],
                   ),
@@ -1013,9 +1077,8 @@ class _MessageBubble extends StatelessWidget {
     if (iso == null) return '';
     try {
       final dt = DateTime.parse(iso);
-      final h = dt.hour > 12
-          ? dt.hour - 12
-          : (dt.hour == 0 ? 12 : dt.hour);
+      final h =
+          dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
       final m = dt.minute.toString().padLeft(2, '0');
       return '$h:$m${dt.hour >= 12 ? 'p' : 'a'}';
     } catch (_) {
@@ -1040,10 +1103,10 @@ class _MessageBubble extends StatelessWidget {
                     placeholder: (_, _) => const Center(
                         child: CircularProgressIndicator(
                             color: Colors.white)),
-                    errorWidget: (_, _, _) =>
-                        Center(
-                            child: Text(AppLocalizations.of(ctx)!.failedToLoadImage,
-                                style: TextStyle(color: Colors.white)))),
+                    errorWidget: (_, _, _) => Center(
+                        child: Text(
+                            AppLocalizations.of(ctx)!.failedToLoadImage,
+                            style: TextStyle(color: Colors.white)))),
               ),
             ),
             Positioned(

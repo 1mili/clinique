@@ -91,10 +91,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                          horizontal: 12, vertical: 5),
                       decoration: BoxDecoration(
                         color: AppConfig.primaryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         l10n.countToday(_appointments.length),
@@ -108,11 +108,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               _buildTodaySchedule(),
-              const SizedBox(height: 12),
-              _buildUrgentTasks(),
-              const SizedBox(height: 12),
-              _buildNotificationsFeed(),
               const SizedBox(height: 16),
+              _buildUrgentTasks(),
+              const SizedBox(height: 16),
+              _buildNotificationsFeed(),
               const SizedBox(height: 80),
             ],
           ),
@@ -121,7 +120,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ---- TODAY SCHEDULE ----
   Widget _buildTodaySchedule() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -130,34 +128,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.schedule_rounded,
-                  size: 20, color: AppConfig.primaryColor),
-              const SizedBox(width: 6),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.schedule_rounded,
+                    size: 18, color: AppConfig.primaryColor),
+              ),
+              const SizedBox(width: 10),
               Text(l10n.todaysSchedule,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
               const Spacer(),
               TextButton(
                 onPressed: () => _showAddAppointment(),
-                child: const Icon(Icons.add_rounded, size: 20),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppConfig.primaryColor.withValues(alpha: 0.08),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add_rounded, size: 16, color: AppConfig.primaryColor),
+                    const SizedBox(width: 4),
+                    Text('Add',
+                        style: TextStyle(fontSize: 12, color: AppConfig.primaryColor)),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (_appointments.isEmpty)
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
+                boxShadow: AppConfig.softShadow(null),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_outline,
-                      color: AppConfig.textLight, size: 24),
+                  Icon(Icons.check_circle_outline,
+                      color: AppConfig.successColor, size: 24),
                   const SizedBox(width: 12),
                   Text(l10n.noAppointments,
-                      style: const TextStyle(color: AppConfig.textSecondary)),
+                      style: const TextStyle(color: AppConfig.textSecondary, fontSize: 14)),
                 ],
               ),
             )
@@ -170,78 +191,88 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final timeDisplay = timeSlot != null && timeSlot.length >= 5
                   ? timeSlot.substring(0, 5)
                   : '';
-              return InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _showAppointmentActions(a),
-                child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Material(
+                  borderRadius: BorderRadius.circular(16),
                   color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => _showAppointmentActions(a),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppConfig.primaryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: AppConfig.softShadow(null),
                       ),
-                      child: Text(
-                        timeDisplay,
-                        style: const TextStyle(
-                            color: AppConfig.primaryColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          Text(
-                            doctor?['full_name'] ?? l10n.unknown,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 14),
+                          Container(
+                            width: 56,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  timeDisplay,
+                                  style: const TextStyle(
+                                      color: AppConfig.primaryColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15),
+                                ),
+                              ],
+                            ),
                           ),
-                          Text(
-                            patient?['full_name'] ?? 'Patient',
-                            style: const TextStyle(
-                                color: AppConfig.textSecondary, fontSize: 12),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  doctor?['full_name'] ?? l10n.unknown,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600, fontSize: 14),
+                                ),
+                                Text(
+                                  patient?['full_name'] ?? 'Patient',
+                                  style: const TextStyle(
+                                      color: AppConfig.textSecondary, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: a['status'] == 'confirmed'
+                                  ? Colors.green.withValues(alpha: 0.1)
+                                  : a['status'] == 'cancelled'
+                                      ? Colors.red.withValues(alpha: 0.1)
+                                      : Colors.orange.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              a['status'] as String? ?? '',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: a['status'] == 'confirmed'
+                                    ? Colors.green
+                                    : a['status'] == 'cancelled'
+                                        ? Colors.red
+                                        : Colors.orange,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: a['status'] == 'confirmed'
-                            ? Colors.green.withValues(alpha: 0.1)
-                            : a['status'] == 'cancelled'
-                                ? Colors.red.withValues(alpha: 0.1)
-                                : Colors.orange.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        a['status'] as String? ?? '',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: a['status'] == 'confirmed'
-                              ? Colors.green
-                              : a['status'] == 'cancelled'
-                                  ? Colors.red
-                                  : Colors.orange,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
               );
             }),
         ],
@@ -249,7 +280,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ---- URGENT TASKS ----
   Widget _buildUrgentTasks() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -258,31 +288,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.warning_amber_rounded,
-                  size: 20, color: AppConfig.accentColor),
-              const SizedBox(width: 6),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppConfig.accentColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.warning_amber_rounded,
+                    size: 18, color: AppConfig.accentColor),
+              ),
+              const SizedBox(width: 10),
               Text(l10n.urgentTasks,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
               const Spacer(),
               TextButton(
                 onPressed: () => _showAddTask(),
-                child: const Icon(Icons.add_rounded, size: 20),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppConfig.accentColor.withValues(alpha: 0.08),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add_rounded, size: 16, color: AppConfig.accentColor),
+                    const SizedBox(width: 4),
+                    Text('Add',
+                        style: TextStyle(fontSize: 12, color: AppConfig.accentColor)),
+                  ],
+                ),
               ),
             ],
           ),
           if (_urgentTasks.isEmpty)
             Container(
               padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(top: 4),
+              margin: const EdgeInsets.only(top: 8),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(14),
+                boxShadow: AppConfig.softShadow(null),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle,
-                      color: Colors.green, size: 20),
+                  Icon(Icons.check_circle, color: AppConfig.successColor, size: 20),
                   const SizedBox(width: 10),
                   Text(l10n.noTasks,
                       style: const TextStyle(color: AppConfig.textSecondary)),
@@ -293,25 +345,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ...List.generate(_urgentTasks.length, (i) {
               final t = _urgentTasks[i];
               return Container(
-                margin: const EdgeInsets.only(top: 6),
-                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppConfig.accentColor.withValues(alpha: 0.06),
+                  color: AppConfig.accentColor.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                      color: AppConfig.accentColor.withValues(alpha: 0.2)),
+                      color: AppConfig.accentColor.withValues(alpha: 0.15)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.priority_high,
-                        color: AppConfig.accentColor, size: 20),
-                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppConfig.accentColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.priority_high,
+                          color: AppConfig.accentColor, size: 16),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(t['title'] as String? ?? '',
                           style:
                               const TextStyle(fontWeight: FontWeight.w600)),
                     ),
                     Checkbox(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4)),
                       value: t['status'] == 'completed',
                       onChanged: (_) => _db
                           .updateTaskStatus(t['id'], 'completed')
@@ -326,7 +387,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ---- NOTIFICATIONS FEED ----
   Widget _buildNotificationsFeed() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -335,27 +395,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.notifications_rounded,
-                  size: 20, color: AppConfig.primaryColor),
-              const SizedBox(width: 6),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.notifications_rounded,
+                    size: 18, color: AppConfig.primaryColor),
+              ),
+              const SizedBox(width: 10),
               Text(l10n.notifications,
-                  style: TextStyle(
+                  style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold)),
               const Spacer(),
-              TextButton(
-                onPressed: _notifications.isNotEmpty
-                    ? () => _db.markAllRead(_auth.currentUser!.id)
-                    : null,
-                child: Text(l10n.markAllRead, style: const TextStyle(fontSize: 12)),
-              ),
+              if (_notifications.isNotEmpty)
+                TextButton(
+                  onPressed: () =>
+                      _db.markAllRead(_auth.currentUser!.id),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(l10n.markAllRead,
+                      style: const TextStyle(fontSize: 12)),
+                ),
             ],
           ),
+          const SizedBox(height: 8),
           if (_notifications.isEmpty)
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(14),
+                boxShadow: AppConfig.softShadow(null),
               ),
               child: Center(
                 child: Text(l10n.noNotifications,
@@ -363,61 +437,73 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             )
           else
-            ...List.generate(
-              _notifications.length > 5 ? 5 : _notifications.length,
-              (i) {
-                final n = _notifications[i];
-                return InkWell(
-                  onTap: () => _db.markNotificationRead(n['id']),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: n['read'] == true
-                          ? Colors.transparent
-                          : AppConfig.primaryColor.withValues(alpha: 0.04),
-                      border: Border(
-                        bottom: BorderSide(
-                            color: Colors.grey.withValues(alpha: 0.1)),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        if (n['read'] != true)
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppConfig.primaryColor,
-                              shape: BoxShape.circle,
-                            ),
-                          )
-                        else
-                          const SizedBox(width: 8),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(n['title'] as String? ?? '',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13)),
-                              if (n['body'] != null)
-                                Text(n['body'] as String,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: AppConfig.textSecondary,
-                                        fontSize: 12)),
-                            ],
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: AppConfig.softShadow(null),
+              ),
+              child: Column(
+                children: List.generate(
+                  _notifications.length > 5 ? 5 : _notifications.length,
+                  (i) {
+                    final n = _notifications[i];
+                    return InkWell(
+                      borderRadius: i == 0
+                          ? const BorderRadius.vertical(top: Radius.circular(14))
+                          : null,
+                      onTap: () => _db.markNotificationRead(n['id']),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: n['read'] == true
+                              ? Colors.transparent
+                              : AppConfig.primaryColor.withValues(alpha: 0.04),
+                          border: Border(
+                            bottom: BorderSide(
+                                color: Colors.grey.withValues(alpha: 0.08)),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                        child: Row(
+                          children: [
+                            if (n['read'] != true)
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  color: AppConfig.primaryColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              )
+                            else
+                              const SizedBox(width: 8),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(n['title'] as String? ?? '',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13)),
+                                  if (n['body'] != null)
+                                    Text(n['body'] as String,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                            color: AppConfig.textSecondary,
+                                            fontSize: 12)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
         ],
       ),
@@ -443,6 +529,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.selectDoctor),
         content: DropdownButtonFormField<String>(
           decoration: InputDecoration(
@@ -458,7 +546,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onChanged: (v) => selectedDoctor = v,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               if (selectedDoctor == null) return;
@@ -488,6 +578,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(top: 12, bottom: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
@@ -498,8 +597,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             if (!isCancelled) ...[
               ListTile(
-                leading: const Icon(Icons.cancel_outlined,
-                    color: AppConfig.accentColor),
+                leading: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                    color: AppConfig.accentColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.cancel_outlined,
+                      color: AppConfig.accentColor),
+                ),
                 title: Text(l10n.cancelAppointment),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -510,8 +616,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.edit_calendar_rounded,
-                    color: AppConfig.primaryColor),
+                leading: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                    color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.edit_calendar_rounded,
+                      color: AppConfig.primaryColor),
+                ),
                 title: Text(l10n.reschedule),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -520,8 +633,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ] else
               ListTile(
-                leading: const Icon(Icons.restore_rounded,
-                    color: AppConfig.primaryColor),
+                leading: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                    color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.restore_rounded,
+                      color: AppConfig.primaryColor),
+                ),
                 title: Text(l10n.reopenAppointment),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -532,8 +652,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 },
               ),
             ListTile(
-              leading: const Icon(Icons.delete_outline,
-                  color: AppConfig.accentColor),
+              leading: Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: AppConfig.accentColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.delete_outline,
+                    color: AppConfig.accentColor),
+              ),
               title: Text(l10n.delete,
                   style: const TextStyle(color: AppConfig.accentColor)),
               onTap: () {
@@ -569,6 +696,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.selectDoctor),
         content: DropdownButtonFormField<String>(
           decoration: InputDecoration(
@@ -614,6 +743,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.newUrgentTask),
         content: TextField(
           controller: ctl,

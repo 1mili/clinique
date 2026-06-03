@@ -81,7 +81,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.profileUpdated)),
+        SnackBar(
+          content: Text(l10n.profileUpdated),
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       );
     }
   }
@@ -90,11 +95,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.rotateKeysTitle),
         content: Text(l10n.rotateKeysConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.rotate)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.rotate)),
         ],
       ),
     );
@@ -110,7 +121,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.encryptionKeysRotated)),
+        SnackBar(
+          content: Text(l10n.encryptionKeysRotated),
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       );
     }
   }
@@ -119,7 +135,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await DefaultCacheManager().emptyCache();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.imageCacheCleared)),
+        SnackBar(
+          content: Text(l10n.imageCacheCleared),
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       );
     }
   }
@@ -127,6 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = _auth.currentUser;
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppConfig.primaryColor,
@@ -144,99 +166,124 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: _pickAvatar,
                     child: Stack(
                       children: [
-                        CircleAvatar(
-                          radius: 50,
-                          backgroundColor:
-                              AppConfig.primaryColor.withValues(alpha: 0.15),
-                          backgroundImage: _profile?['avatar_url'] != null
-                              ? CachedNetworkImageProvider(
-                                  _profile!['avatar_url'] as String)
-                              : null,
-                          child: _profile?['avatar_url'] == null
-                              ? Text(
-                                  (_profile?['full_name'] as String? ?? 'U')[0]
-                                      .toUpperCase(),
-                                  style: const TextStyle(fontSize: 36),
-                                )
-                              : null,
+                        Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppConfig.primaryColor
+                                  .withValues(alpha: 0.3),
+                              width: 3,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppConfig.primaryColor
+                                    .withValues(alpha: 0.15),
+                                blurRadius: 20,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            radius: 48,
+                            backgroundColor: AppConfig.primaryColor
+                                .withValues(alpha: 0.15),
+                            backgroundImage: _profile?['avatar_url'] != null
+                                ? CachedNetworkImageProvider(
+                                    _profile!['avatar_url'] as String)
+                                : null,
+                            child: _profile?['avatar_url'] == null
+                                ? Text(
+                                    (_profile?['full_name'] as String? ?? 'U')[0]
+                                        .toUpperCase(),
+                                    style: const TextStyle(fontSize: 36),
+                                  )
+                                : null,
+                          ),
                         ),
                         Positioned(
                           bottom: 0,
                           right: 0,
                           child: Container(
-                            padding: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(8),
                             decoration: const BoxDecoration(
                               color: AppConfig.primaryColor,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.camera_alt,
-                                size: 18, color: Colors.white),
+                                size: 20, color: Colors.white),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 40),
                 TextField(
                   controller: _nameCtl,
                   decoration: InputDecoration(
                     labelText: l10n.fullName,
+                    prefixIcon: const Icon(Icons.person_outline),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
+                    fillColor: theme.colorScheme.surface,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextField(
                   readOnly: true,
                   decoration: InputDecoration(
                     labelText: l10n.email,
                     hintText: user?.email ?? '',
+                    prefixIcon: const Icon(Icons.email_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
                     fillColor: Colors.grey.withValues(alpha: 0.05),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextField(
                   readOnly: true,
                   decoration: InputDecoration(
                     labelText: 'Role',
                     hintText: _profile?['role'] as String? ?? 'Staff',
+                    prefixIcon: const Icon(Icons.badge_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
                     fillColor: Colors.grey.withValues(alpha: 0.05),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _phoneCtl,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     labelText: l10n.phone,
+                    prefixIcon: const Icon(Icons.phone_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
+                    fillColor: theme.colorScheme.surface,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _specialtyCtl,
                   decoration: InputDecoration(
                     labelText: l10n.specialty,
                     hintText: l10n.specialtyHint,
+                    prefixIcon: const Icon(Icons.medical_services_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                     filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
+                    fillColor: theme.colorScheme.surface,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 28),
                 SizedBox(
                   height: 50,
                   child: ElevatedButton(
@@ -258,32 +305,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 fontWeight: FontWeight.w600, fontSize: 16)),
                   ),
                 ),
-                const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 16),
-                Text(l10n.encryptionKeys,
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 40),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(12),
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppConfig.softShadow(null),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.publicKey,
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: AppConfig.textSecondary)),
-                      const SizedBox(height: 4),
-                      Text(
-                        _profile?['public_key'] as String? ?? l10n.notGenerated,
-                        style: const TextStyle(fontSize: 11),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
+                      Text(l10n.encryptionKeys,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.publicKey,
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppConfig.textSecondary)),
+                            const SizedBox(height: 4),
+                            Text(
+                              _profile?['public_key'] as String? ??
+                                  l10n.notGenerated,
+                              style: const TextStyle(fontSize: 11),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -295,10 +355,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   style: TextStyle(fontSize: 12)),
                               onPressed: () {
                                 Clipboard.setData(ClipboardData(
-                                    text: _profile!['public_key'] as String));
+                                    text:
+                                        _profile!['public_key'] as String));
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                      content: Text(l10n.publicKeyCopied)),
+                                      content: Text(l10n.publicKeyCopied),
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12))),
                                 );
                               },
                             ),
@@ -314,27 +379,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                const Divider(),
                 const SizedBox(height: 16),
-                Text(l10n.appInfo,
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 8),
-                ListTile(
-                  leading: const Icon(Icons.photo_library_outlined),
-                  title: Text(l10n.clearImageCache),
-                  subtitle: Text(l10n.freeUpSpace,
-                      style: TextStyle(fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: _clearCache,
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: AppConfig.softShadow(null),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.appInfo,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 16)),
+                      const SizedBox(height: 8),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppConfig.primaryColor
+                                .withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                              Icons.photo_library_outlined,
+                              color: AppConfig.primaryColor),
+                        ),
+                        title: Text(l10n.clearImageCache),
+                        subtitle: Text(l10n.freeUpSpace,
+                            style: TextStyle(fontSize: 12)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _clearCache,
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppConfig.primaryColor
+                                .withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(Icons.info_outline,
+                              color: AppConfig.primaryColor),
+                        ),
+                        title: Text(l10n.version),
+                        subtitle: const Text('1.0.0',
+                            style: TextStyle(fontSize: 12)),
+                      ),
+                    ],
+                  ),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: Text(l10n.version),
-                  subtitle: const Text('1.0.0',
-                      style: TextStyle(fontSize: 12)),
-                ),
+                const SizedBox(height: 32),
               ],
             ),
     );

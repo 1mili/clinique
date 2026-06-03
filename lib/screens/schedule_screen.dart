@@ -63,14 +63,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddAppointment,
-        backgroundColor: AppConfig.primaryColor,
-        foregroundColor: Colors.white,
         child: const Icon(Icons.add_rounded),
       ),
       body: Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
             color: Theme.of(context).colorScheme.surface,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -78,6 +76,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded),
                   onPressed: () => _changeDate(-1),
+                  style: IconButton.styleFrom(
+                    backgroundColor:
+                        AppConfig.primaryColor.withValues(alpha: 0.1),
+                  ),
                 ),
                 Column(
                   children: [
@@ -87,11 +89,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     if (isToday)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 2),
+                            horizontal: 12, vertical: 3),
                         margin: const EdgeInsets.only(top: 4),
                         decoration: BoxDecoration(
                           color: AppConfig.primaryColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(l10n.today,
                             style: TextStyle(
@@ -104,6 +106,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 IconButton(
                   icon: const Icon(Icons.chevron_right_rounded),
                   onPressed: () => _changeDate(1),
+                  style: IconButton.styleFrom(
+                    backgroundColor:
+                        AppConfig.primaryColor.withValues(alpha: 0.1),
+                  ),
                 ),
               ],
             ),
@@ -121,8 +127,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                     MediaQuery.of(context).size.height * 0.3,
                                 child: Center(
                                   child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(Icons.event_busy_rounded,
                                           size: 56,
@@ -143,114 +148,128 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             padding: const EdgeInsets.all(16),
                             itemCount: _appointments.length,
                             itemBuilder: (_, i) {
-                          final a = _appointments[i];
-                          final doctor =
-                              a['doctor'] as Map<String, dynamic>?;
-                          final patient =
-                              a['patient'] as Map<String, dynamic>?;
-                          final timeSlot =
-                              a['time_slot']?.toString() ?? '';
-                          final status =
-                              a['status'] as String? ?? 'scheduled';
+                              final a = _appointments[i];
+                              final doctor =
+                                  a['doctor'] as Map<String, dynamic>?;
+                              final patient =
+                                  a['patient'] as Map<String, dynamic>?;
+                              final timeSlot =
+                                  a['time_slot']?.toString() ?? '';
+                              final status =
+                                  a['status'] as String? ?? 'scheduled';
 
-                          Color statusColor;
-                          switch (status) {
-                            case 'confirmed':
-                              statusColor = Colors.green;
-                              break;
-                            case 'cancelled':
-                              statusColor = AppConfig.accentColor;
-                              break;
-                            default:
-                              statusColor = Colors.orange;
-                          }
+                              Color statusColor;
+                              switch (status) {
+                                case 'confirmed':
+                                  statusColor = AppConfig.successColor;
+                                  break;
+                                case 'cancelled':
+                                  statusColor = AppConfig.accentColor;
+                                  break;
+                                default:
+                                  statusColor = AppConfig.warningColor;
+                              }
 
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () => _showAppointmentActions(a),
-                            child: Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.04),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2)),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 60,
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: AppConfig.primaryColor
-                                        .withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        timeSlot.length >= 5
-                                            ? timeSlot.substring(0, 5)
-                                            : timeSlot,
-                                        style: const TextStyle(
-                                            color: AppConfig.primaryColor,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15),
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Material(
+                                  borderRadius: BorderRadius.circular(16),
+                                  color: Theme.of(context).colorScheme.surface,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () =>
+                                        _showAppointmentActions(a),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                            BorderRadius.circular(16),
+                                        boxShadow:
+                                            AppConfig.softShadow(null),
                                       ),
-                                    ],
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 60,
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 10),
+                                            decoration: BoxDecoration(
+                                              color: AppConfig.primaryColor
+                                                  .withValues(alpha: 0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                Text(
+                                                  timeSlot.length >= 5
+                                                      ? timeSlot.substring(0, 5)
+                                                      : timeSlot,
+                                                  style: const TextStyle(
+                                                      color:
+                                                          AppConfig.primaryColor,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 16),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 16),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  doctor?['full_name'] ??
+                                                      l10n.doctor,
+                                                  style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontSize: 15),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  patient?['full_name'] ??
+                                                      l10n.patient,
+                                                  style: const TextStyle(
+                                                      color:
+                                                          AppConfig.textSecondary,
+                                                      fontSize: 13),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 5),
+                                            decoration: BoxDecoration(
+                                              color: statusColor
+                                                  .withValues(alpha: 0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              status[0].toUpperCase() +
+                                                  status.substring(1),
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: statusColor),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        doctor?['full_name'] ?? l10n.doctor,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600),
-                                      ),
-                                      Text(
-                                        patient?['full_name'] ?? l10n.patient,
-                                        style: const TextStyle(
-                                            color: AppConfig.textSecondary,
-                                            fontSize: 13),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: statusColor.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    status[0].toUpperCase() +
-                                        status.substring(1),
-                                    style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: statusColor),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
-                          );
-                        },
-                      ),
-                    ),
-                    ),
-                  ],
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -263,6 +282,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Container(
+              width: 40, height: 4,
+              margin: const EdgeInsets.only(top: 12, bottom: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
@@ -273,8 +300,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
             if (!isCancelled) ...[
               ListTile(
-                leading: const Icon(Icons.cancel_outlined,
-                    color: AppConfig.accentColor),
+                leading: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                    color: AppConfig.accentColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.cancel_outlined,
+                      color: AppConfig.accentColor),
+                ),
                 title: Text(l10n.cancel),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -285,8 +319,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.edit_calendar_rounded,
-                    color: AppConfig.primaryColor),
+                leading: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                    color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.edit_calendar_rounded,
+                      color: AppConfig.primaryColor),
+                ),
                 title: Text(l10n.reschedule),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -295,8 +336,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               ),
             ] else
               ListTile(
-                leading: const Icon(Icons.restore_rounded,
-                    color: AppConfig.primaryColor),
+                leading: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                    color: AppConfig.primaryColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.restore_rounded,
+                      color: AppConfig.primaryColor),
+                ),
                 title: Text(l10n.reopenAppointment),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -307,8 +355,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 },
               ),
             ListTile(
-              leading: const Icon(Icons.delete_outline,
-                  color: AppConfig.accentColor),
+              leading: Container(
+                width: 36, height: 36,
+                decoration: BoxDecoration(
+                  color: AppConfig.accentColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.delete_outline,
+                    color: AppConfig.accentColor),
+              ),
               title: Text(l10n.delete,
                   style: const TextStyle(color: AppConfig.accentColor)),
               onTap: () {
@@ -344,6 +399,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.selectDoctor),
         content: DropdownButtonFormField<String>(
           decoration: InputDecoration(
@@ -404,6 +461,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20)),
         title: Text(l10n.selectDoctor),
         content: DropdownButtonFormField<String>(
           decoration: InputDecoration(
@@ -419,7 +478,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           onChanged: (v) => selectedDoctor = v,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               if (selectedDoctor == null) return;
@@ -427,7 +488,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 'patient_id': _auth.currentUser!.id,
                 'doctor_id': selectedDoctor,
                 'appointment_date': DateFormat('yyyy-MM-dd').format(date),
-                'time_slot': '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                'time_slot':
+                    '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
                 'status': 'scheduled',
               }).then((_) {
                 if (ctx.mounted) Navigator.pop(ctx);
