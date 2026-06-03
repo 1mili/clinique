@@ -1,0 +1,162 @@
+version: "3.8"
+
+services:
+  ## PostgreSQL (with pgvector, pg_graphql, pg_stat_statements)
+  db:
+    image: supabase/postgres:15.8.1.045
+    container_name: clinique-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./supabase_schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ## Kong (API Gateway)
+  kong:
+    image: kong:3.8.0
+    container_name: clinique-kong
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+      - "8443:8443"
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_DNS_ORDER: LAST
+      KONG_PLUGINS: request-transformer,cors,key-auth,rate-limiting
+    volumes:
+      - ./kong.yml:/etc/kong/kong.yml:ro
+
+  ## GoTrue (Authentication)
+  auth:
+    image: supabase/gotrue:v2.167.0
+    container_name: clinique-auth
+    restart: unless-stopped
+    environment:
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-at-least-32-characters-long}
+      GOTRUE_JWT_EXP: ${JWT_EXP:-3600}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
+      GOTRUE_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      GOTRUE_URI_ALLOW_LIST: ${ADDITIONAL_REDIRECT_URLS:-}
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_SIGNUP:-false}
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_LOG_LEVEL: warn
+      GOTRUE_OPERATOR_TOKEN: ${OPERATOR_TOKEN:-operator-token}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-noreply@clinique.local}
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: ${MAILER_URLPATHS_CONFIRMATION:-/auth/v1/verify}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ## PostgREST (RESTful API)
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    container_name: clinique-rest
+    restart: unless-stopped
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-at-least-32-characters-long}
+      PGRST_OPENAPI_MODE: ignore-privileged
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ## Realtime (WebSocket engine)
+  realtime:
+    image: supabase/realtime:v2.34.7
+    container_name: clinique-realtime
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: postgres
+      DB_USER: supabase_realtime_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DB_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-at-least-32-characters-long}
+      REPLICATION_MODE: RLS
+      REPLICATION_POLL_INTERVAL: 100
+      SECURE_CHANNELS: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ## Storage API (file uploads)
+  storage:
+    image: supabase/storage-api:v1.14.0
+    container_name: clinique-storage
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      ANON_KEY: ${ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example}
+      SERVICE_KEY: ${SERVICE_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example}
+      TENANT_ID: stub
+      REGION: local
+      GLOBAL_S3_BUCKET: ${STORAGE_BUCKET:-chat_files}
+      STORAGE_BACKEND: file
+      FILE_SIZE_LIMIT: 52428800
+      FILE_EXTENSIONS: ${FILE_EXTENSIONS:-png,jpg,jpeg,gif,webp,mp3,m4a,wav,mp4,pdf,doc,docx,xls,xlsx}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-token-at-least-32-characters-long}
+      PGOPTIONS: "-c search_path=storage"
+      PROJECT_REF: ${PROJECT_REF:-clinique-local}
+      REGION: local
+      MULTITENANT: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ## Studio (Dashboard UI)
+  studio:
+    image: supabase/studio:v1.5.0
+    container_name: clinique-studio
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      STUDIO_PG_META_URL: http://meta:8080
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example}
+      SUPABASE_SERVICE_KEY: ${SERVICE_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example}
+    depends_on:
+      - meta
+      - kong
+
+  ## pg-meta (Database introspection for Studio)
+  meta:
+    image: supabase/pg-meta:v0.84.2
+    container_name: clinique-meta
+    restart: unless-stopped
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: supabase_admin
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      PG_META_DB_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
